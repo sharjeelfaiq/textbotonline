@@ -34,3 +34,26 @@ Whether you're crafting an article, debugging code, or analyzing data, **Textbot
 - Regularly updated with new features
 
 Experience the power of efficient text manipulation today. Visit **Textbotonline** to explore our full range of features and revolutionize your text editing process.
+
+## Run it locally
+
+You need Node.js 22, npm and Git.
+
+```bash
+git clone https://github.com/sharjeelfaiq/textbotonline.git
+cd textbotonline
+npm ci
+npm run dev
+```
+
+Open <http://localhost:3000>. The site is built with Next.js, React, TypeScript and Tailwind CSS. The tools run in the browser, with no server or account.
+
+## Contributing
+
+Pull requests are welcome. New here? Start with [CONTRIBUTING.md](CONTRIBUTING.md) and an issue labeled [`good first issue`](https://github.com/sharjeelfaiq/textbotonline/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
+
+Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md). Report security problems privately, as [SECURITY.md](SECURITY.md) describes.
+
+## License
+
+[MIT](LICENSE) © Sharjeel Faiq

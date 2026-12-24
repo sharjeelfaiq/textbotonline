@@ -1,0 +1,57 @@
+name: Bug report
+description: Report something in Textbotonline that does not work as described.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Do not report security problems here. Follow [SECURITY.md](https://github.com/sharjeelfaiq/textbotonline/blob/master/SECURITY.md) instead.
+        Remove private text from anything you paste.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Name the tool or page. Include the message on screen, if there was one.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The shortest input text that shows the problem is the most helpful thing you can add.
+      placeholder: |
+        1. Open /en/uppercase
+        2. Enter this text ...
+        3. Press Run
+        4. See ...
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where you saw it
+      options:
+        - Local dev server (npm run dev)
+        - Local production build
+        - textbotonline.vercel.app
+        - Another copy of Textbotonline
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and operating system
+      placeholder: Chrome 143 on Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Browser console or terminal output
+      render: text
