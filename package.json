@@ -2,6 +2,7 @@
   "name": "textbotonline",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "dependencies": {
     "@base-ui/react": "^1.4.1",
     "caniuse-lite": "^1.0.30001559",
@@ -28,7 +29,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
   },
   "browserslist": {
     "production": [
