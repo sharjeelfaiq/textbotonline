@@ -103,6 +103,15 @@ export function getActionButtonToolsByGroup(buttonGroup) {
     .sort(compareTools);
 }
 
+// Every text tool, without the action buttons (paste, download, clear).
+export function getTextTools() {
+  return getDropdownMenuNames().flatMap((name) => getDropdownToolsByMenu(name));
+}
+
+export function getToolGroupAnchor(menuName) {
+  return `tools-${String(menuName).toLowerCase().replace(/\s+/g, "-")}`;
+}
+
 export function getDropdownMenuNames() {
   const menuNames = [];
   const seen = new Set();

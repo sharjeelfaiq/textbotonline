@@ -21,9 +21,11 @@ function downloadTextFile(text: string, filename = "output.txt") {
 export default function ToolGenerateClient({
   toolId,
   title,
+  description,
 }: {
   toolId: string;
   title: string;
+  description?: string;
 }) {
   const tool = useMemo(() => getToolById(toolId), [toolId]);
   const [outputText, setOutputText] = useState("");
@@ -46,7 +48,7 @@ export default function ToolGenerateClient({
         { inputText: "", outputText },
         {
           prompt: (message: string) => window.prompt(message),
-          showAlert: () => {},
+          showAlert: (message: string) => setError(message),
           clipboard: navigator.clipboard,
           transitionInputTextarea: () => {},
           transitionOutputTextarea: () => {},
@@ -70,9 +72,16 @@ export default function ToolGenerateClient({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-tbo-text">
-          {title}
-        </h1>
+        <div className="space-y-1">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-tbo-text">
+            {title}
+          </h1>
+          {description && (
+            <p className="text-sm text-slate-600 dark:text-tbo-muted">
+              {description}
+            </p>
+          )}
+        </div>
         <button
           type="button"
           className="tbo-btn"

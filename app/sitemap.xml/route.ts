@@ -1,24 +1,13 @@
 import { siteData } from "@/src/components/About/AboutData";
+import { getTextTools } from "@/src/features/tools/registry";
 import { supportedLocales } from "@/src/i18n/config";
 
 export function GET() {
   const baseUrl = siteData.url.replace(/\/$/, "");
   const now = new Date().toISOString();
 
-  const paths = [
-    "/tools",
-    "/sentence-case",
-    "/lowercase",
-    "/uppercase",
-    "/title-case",
-    "/camel-case",
-    "/edit/text-trim",
-    "/edit/remove-spaces",
-    "/edit/find-replace",
-    "/generate/quotes",
-    "/generate/lorem-ipsum",
-    "/generate/passwords",
-  ];
+  // Taken from the list of tools, so a new tool is in the sitemap at once.
+  const paths = ["/tools", ...getTextTools().map((tool) => tool.route)];
 
   const urls = supportedLocales
     .flatMap((locale) => paths.map((p) => `/${locale}${p}`))

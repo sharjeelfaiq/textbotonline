@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import Alert from "@/src/components/Utils/Alert";
+import ToolList from "@/components/tools/ToolList";
 import ToolsHomeSingleInput from "@/components/tools/ToolsHomeSingleInput";
 import ScrollToTop from "@/src/components/Utils/ScrollToTop";
 import { useTheme } from "@/src/context/ThemeContext";
@@ -33,6 +34,7 @@ export default function ToolSuite() {
       <ScrollToTop />
       <Alert alert={alert} onDismiss={dismissAlert} />
       <ToolsHomeSingleInput mode={mode} showAlert={showAlert} />
+      <ToolList />
     </>
   );
 }

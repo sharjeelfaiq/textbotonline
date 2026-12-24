@@ -7,6 +7,8 @@
   "home.tagline": "Copia/pega o sube tu texto y pulsa el botón deseado",
   "home.caseButtonsLabel": "Cambios de mayúsculas/minúsculas",
   "toolbar.copy": "Copiar",
-  "toolbar.download": "Descargar"
+  "toolbar.download": "Descargar",
+  "tools.all": "Todas las herramientas",
+  "tools.search": "Buscar herramientas",
+  "tools.none": "Ninguna herramienta coincide con la búsqueda."
 }
-

@@ -7,6 +7,8 @@
   "home.tagline": "Just copy/paste or upload your text here and hit the desired button",
   "home.caseButtonsLabel": "Case changers",
   "toolbar.copy": "Copy",
-  "toolbar.download": "Download"
+  "toolbar.download": "Download",
+  "tools.all": "All tools",
+  "tools.search": "Search tools",
+  "tools.none": "No tool matches your search."
 }
-
