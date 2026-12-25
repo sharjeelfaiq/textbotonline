@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { BsMoonStarsFill, BsSunFill } from "react-icons/bs";
 import { siteData } from "@/src/components/About/AboutData";
 import { useTheme } from "@/src/context/ThemeContext";
 import { cn } from "@/lib/utils";
+import { getToolGroupAnchor } from "@/src/features/tools/registry";
 import { supportedLocales } from "@/src/i18n/config";
 import { useI18n } from "@/components/i18n/I18nProvider";
 
@@ -68,7 +69,6 @@ export default function AppHeader() {
   const { mode, toggleMode } = useTheme();
   const isDark = mode === "dark";
   const router = useRouter();
-  const searchParams = useSearchParams();
   const { locale, t } = useI18n();
 
   const segments = pathname.split("/").filter(Boolean);
@@ -83,32 +83,42 @@ export default function AppHeader() {
     return `/${locale}${href === "/" ? "/tools" : href}`;
   };
 
+  // The last entry of each menu leads to that group in the list on the tools page.
+  const allToolsItem = (labelKey: string, menuName: string): NavItem => ({
+    href: withLocale(`/tools#${getToolGroupAnchor(menuName)}`),
+    label: `${t(labelKey, menuName)}: ${t("tools.all", "All tools")}`,
+  });
+
   const changeCaseItems: NavItem[] = [
     { href: withLocale("/sentence-case"), label: "Change case to Sentence Case" },
     { href: withLocale("/lowercase"), label: "Change case to Lowercase" },
     { href: withLocale("/uppercase"), label: "Change case to Uppercase" },
     { href: withLocale("/title-case"), label: "Change case to Title Case" },
     { href: withLocale("/camel-case"), label: "Change case to Camel Case" },
+    allToolsItem("nav.changeCase", "Change Case"),
   ];
 
   const editItems: NavItem[] = [
     { href: withLocale("/edit/text-trim"), label: "Edit: Trim text" },
     { href: withLocale("/edit/remove-spaces"), label: "Edit: Remove spaces" },
     { href: withLocale("/edit/find-replace"), label: "Edit: Find & replace" },
+    allToolsItem("nav.edit", "Edit"),
   ];
 
   const generateItems: NavItem[] = [
     { href: withLocale("/generate/quotes"), label: "Generate: Quotes" },
     { href: withLocale("/generate/lorem-ipsum"), label: "Generate: Lorem ipsum" },
     { href: withLocale("/generate/passwords"), label: "Generate: Passwords" },
+    allToolsItem("nav.generate", "Generate"),
   ];
 
   const switchLocale = (nextLocale: string) => {
     if (!supportedLocales.includes(nextLocale as never)) return;
     setLocaleCookie(nextLocale);
     const nextPath = `/${nextLocale}${pathnameNoLocale === "/" ? "/tools" : pathnameNoLocale}`;
-    const query = searchParams?.toString();
-    router.push(query ? `${nextPath}?${query}` : nextPath);
+    // Read the query here, not with useSearchParams(): that hook makes every page
+    // that shows this header fail in "next build" (it needs a Suspense boundary).
+    router.push(`${nextPath}${window.location.search}`);
   };
 
   const isChangeCaseActive =

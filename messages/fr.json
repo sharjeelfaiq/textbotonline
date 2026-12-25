@@ -7,6 +7,8 @@
   "home.tagline": "Copiez/collez ou téléversez votre texte puis cliquez sur le bouton souhaité",
   "home.caseButtonsLabel": "Changements de casse",
   "toolbar.copy": "Copier",
-  "toolbar.download": "Télécharger"
+  "toolbar.download": "Télécharger",
+  "tools.all": "Tous les outils",
+  "tools.search": "Rechercher un outil",
+  "tools.none": "Aucun outil ne correspond à votre recherche."
 }
-

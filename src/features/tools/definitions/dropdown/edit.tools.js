@@ -23,7 +23,6 @@ import {
   extractText,
 } from "superbstring";
 import {
-  decimalToRoman,
   extractNumber,
   formatNumbers,
   romanToDecimal,
@@ -37,6 +36,7 @@ import {
   sortLinesReverseCaseInsensitive,
   sortLinesReverseCaseSensitive,
 } from "../../../../utils/text/sortLines";
+import { decimalToRomanNumeral } from "../../../../utils/text/decimalToRomanNumeral";
 import { convertToHashCode } from "../../../../utils/text/convertToHashCode";
 
 function charFreqStr(text) {
@@ -173,6 +173,7 @@ const tools = [
     transitions: { output: true },
     execute: ({ inputText }, runtime) => {
       const count = runtime.prompt("Enter duplicate count:");
+      if (count === null) return null;
       return duplicate(inputText, count);
     },
   },
@@ -216,6 +217,7 @@ const tools = [
     transitions: { output: true },
     execute: ({ inputText }, runtime) => {
       const length = runtime.prompt("Enter truncation length:");
+      if (length === null) return null;
       return truncate(inputText, length);
     },
   },
@@ -507,7 +509,7 @@ const tools = [
     requiresInput: true,
     applyTo: "outputOnly",
     transitions: { output: true },
-    execute: ({ inputText }) => decimalToRoman(inputText),
+    execute: ({ inputText }) => decimalToRomanNumeral(inputText),
   },
   {
     id: "convertRomanToDecimal",
@@ -545,7 +547,7 @@ const tools = [
     optionDescription:
       "This option generates the frequency of characters in the given text.",
     order: 10,
-    requiresInput: false,
+    requiresInput: true,
     applyTo: "both",
     transitions: { output: true },
     execute: ({ inputText }) => charFreqStr(inputText),
@@ -559,7 +561,7 @@ const tools = [
     optionDescription:
       "This option generates the frequency of words in the given text.",
     order: 20,
-    requiresInput: false,
+    requiresInput: true,
     applyTo: "both",
     transitions: { output: true },
     execute: ({ inputText }) => wordFreq(inputText),

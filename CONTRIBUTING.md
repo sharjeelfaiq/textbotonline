@@ -31,31 +31,31 @@ Open <http://localhost:3000>. It redirects to `/en/tools`.
 | --- | --- |
 | `npm run dev` | Starts the site and reloads it when you save |
 | `npm run typecheck` | Checks the types. CI runs this on every pull request |
-| `npm run build` | Makes the production build. It downloads the Inter font from Google, so it needs internet access |
+| `npm run build` | Makes the production build. CI runs this too. It downloads the Inter font from Google, so it needs internet access |
 
 ## Where things are
 
 | Path | Contents |
 | --- | --- |
-| `app/[locale]/` | One folder for each page, for example `uppercase/page.tsx` |
-| `components/tools/` | The home page, and the two page layouts: change text (`ToolTransformClient`) and generate text (`ToolGenerateClient`) |
+| `app/[locale]/` | The pages. `tools/[id]/page.tsx` opens any tool, and 11 tools have a page of their own, for example `uppercase/page.tsx` |
+| `components/tools/` | The home page with the list of all tools (`ToolList`), and the two page layouts: change text (`ToolTransformClient`) and generate text (`ToolGenerateClient`) |
 | `components/AppHeader.tsx` | Menus, theme switch and language list |
-| `src/features/tools/definitions/` | What each tool does. A page finds its tool by `id` |
+| `src/features/tools/definitions/` | What each tool does. A page finds its tool by `id`. The list of tools and the sitemap are made from these files |
 | `src/utils/` | Small text helpers and the quotes |
 | `messages/` | Text of the site in English, Spanish, French and German |
 | `src/i18n/`, `middleware.ts` | Languages, and the redirect to `/en`, `/es`, `/fr` or `/de` |
 
 ## Good to know
 
-- **The production build fails at the moment**, so CI checks only the types. The dev server works.
-- **The [live site](https://textbotonline.vercel.app/) runs an earlier version.** Check a bug on the dev server before you fix it.
+- **A merge to `master` updates the [live site](https://textbotonline.vercel.app/).** Check a bug on the dev server before you fix it.
+- **`useSearchParams()` needs a `<Suspense>` boundary**, or the production build fails. The dev server does not show this.
 - **Some files are left over from earlier versions of the site**, such as `index.html`, `vite.config.js` and most of `src/components/`. Check that a page imports a file before you change it.
 
 ## Add or fix a tool
 
-1. Find or add the tool in `src/features/tools/definitions/`. Give a new one a unique `id`.
-2. Give it a page in `app/[locale]/`, and pass exactly that `id` to the page layout.
-3. Add the page to the menu in `components/AppHeader.tsx` and to `app/sitemap.xml/route.ts`.
+1. Find or add the tool in `src/features/tools/definitions/`. Give a new one a unique `id`, and set `requiresInput` to `true` if it works on the visitor's text.
+2. That is all it needs: its page is `/tools/<id>`, and the list of tools and the sitemap include it.
+3. If the tool asks a question with `runtime.prompt()`, return `null` when the answer is `null`, so that Cancel changes nothing.
 4. Try empty text, several lines, emoji, accented letters and text that is not in Latin script, such as Urdu.
 
 ## Open the pull request

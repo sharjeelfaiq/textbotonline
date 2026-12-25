@@ -16,4 +16,4 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
-      # Add "npm run build" here once the production build passes again.
+      - run: npm run build

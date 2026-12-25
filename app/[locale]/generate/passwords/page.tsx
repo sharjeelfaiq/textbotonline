@@ -1,6 +1,6 @@
 import ToolGenerateClient from "@/components/tools/ToolGenerateClient";
 
 export default function PasswordsPage() {
-  return <ToolGenerateClient toolId="randomChars" title="Passwords" />;
+  return <ToolGenerateClient toolId="generateRandomCharacters" title="Passwords" />;
 }
 
