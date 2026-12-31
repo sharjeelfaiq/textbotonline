@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { BsMoonStarsFill, BsSunFill } from "react-icons/bs";
@@ -22,16 +23,96 @@ function DropdownNav({
   title,
   items,
   isActive,
+  pathname,
 }: {
   title: string;
   items: NavItem[];
   isActive: boolean;
+  pathname: string;
 }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const pointerDownRef = useRef(false);
+  const suppressFocusOpenRef = useRef(false);
+  const menuId = useId();
+
+  useEffect(() => {
+    setIsOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, [isOpen]);
+
   return (
-    <div className="relative">
+    <div
+      ref={containerRef}
+      className="relative"
+      onMouseEnter={() => setIsOpen(true)}
+      onMouseLeave={() => setIsOpen(false)}
+      onFocus={() => {
+        if (suppressFocusOpenRef.current) {
+          suppressFocusOpenRef.current = false;
+          return;
+        }
+        if (pointerDownRef.current) {
+          pointerDownRef.current = false;
+          return;
+        }
+        setIsOpen(true);
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setIsOpen(false);
+        }
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && isOpen) {
+          event.preventDefault();
+          setIsOpen(false);
+          if (document.activeElement !== buttonRef.current) {
+            suppressFocusOpenRef.current = true;
+            buttonRef.current?.focus();
+          }
+        }
+      }}
+    >
       <button
+        ref={buttonRef}
         type="button"
         aria-haspopup="menu"
+        aria-expanded={isOpen}
+        aria-controls={menuId}
+        onPointerDown={(event) => {
+          if (event.button === 0) {
+            pointerDownRef.current = true;
+          }
+        }}
+        onPointerCancel={() => {
+          pointerDownRef.current = false;
+        }}
+        onPointerLeave={() => {
+          pointerDownRef.current = false;
+        }}
+        onClick={() => {
+          pointerDownRef.current = false;
+          setIsOpen((open) => !open);
+        }}
         className={cn(
           "inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold transition-colors duration-fast ease-out hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none dark:hover:bg-tbo-panelSoft",
           isActive
@@ -46,19 +127,30 @@ function DropdownNav({
       </button>
 
       <div
-        role="menu"
-        className="invisible absolute left-0 top-full z-50 mt-2 min-w-56 translate-y-1 rounded-xl border border-slate-200 bg-white p-1 opacity-0 shadow-lg transition-all duration-200 ease-out group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 dark:border-tbo-border dark:bg-tbo-surface"
+        className={cn(
+          "absolute left-0 top-full z-50 pt-2 transition-all duration-200 ease-out motion-reduce:transition-none",
+          isOpen
+            ? "visible translate-y-0 opacity-100"
+            : "pointer-events-none invisible translate-y-1 opacity-0"
+        )}
       >
-        {items.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            role="menuitem"
-            className="block rounded-lg px-3 py-2 text-sm text-slate-900 transition-colors duration-fast ease-out hover:bg-slate-100 focus:bg-slate-100 focus:outline-none dark:text-tbo-text dark:hover:bg-tbo-panel dark:focus:bg-tbo-panel motion-reduce:transition-none"
-          >
-            {item.label}
-          </Link>
-        ))}
+        <div
+          id={menuId}
+          role="menu"
+          className="min-w-56 rounded-xl border border-slate-200 bg-white p-1 shadow-lg dark:border-tbo-border dark:bg-tbo-surface"
+        >
+          {items.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              role="menuitem"
+              onClick={() => setIsOpen(false)}
+              className="block rounded-lg px-3 py-2 text-sm text-slate-900 transition-colors duration-fast ease-out hover:bg-slate-100 focus:bg-slate-100 focus:outline-none dark:text-tbo-text dark:hover:bg-tbo-panel dark:focus:bg-tbo-panel motion-reduce:transition-none"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -70,6 +162,18 @@ export default function AppHeader() {
   const isDark = mode === "dark";
   const router = useRouter();
   const { locale, t } = useI18n();
+  const mobileMenuRef = useRef<HTMLDetailsElement>(null);
+  const mobileMenuSummaryRef = useRef<HTMLElement>(null);
+
+  const closeMobileMenu = () => {
+    if (mobileMenuRef.current) {
+      mobileMenuRef.current.open = false;
+    }
+  };
+
+  useEffect(() => {
+    closeMobileMenu();
+  }, [pathname]);
 
   const segments = pathname.split("/").filter(Boolean);
   const hasLocalePrefix =
@@ -135,6 +239,7 @@ export default function AppHeader() {
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 pt-6 sm:px-6">
         <Link
           href={withLocale("/tools")}
+          onClick={closeMobileMenu}
           className="flex items-center gap-2"
           aria-label={t("nav.home", "Home")}
         >
@@ -147,31 +252,41 @@ export default function AppHeader() {
           aria-label="Tool navigation"
           className="hidden items-center gap-1 sm:flex"
         >
-          <div className="group">
-            <DropdownNav
-              title={t("nav.changeCase", "Change Case")}
-              items={changeCaseItems}
-              isActive={isChangeCaseActive}
-            />
-          </div>
-          <div className="group">
-            <DropdownNav
-              title={t("nav.edit", "Edit")}
-              items={editItems}
-              isActive={isEditActive}
-            />
-          </div>
-          <div className="group">
-            <DropdownNav
-              title={t("nav.generate", "Generate")}
-              items={generateItems}
-              isActive={isGenerateActive}
-            />
-          </div>
+          <DropdownNav
+            title={t("nav.changeCase", "Change Case")}
+            items={changeCaseItems}
+            isActive={isChangeCaseActive}
+            pathname={pathname}
+          />
+          <DropdownNav
+            title={t("nav.edit", "Edit")}
+            items={editItems}
+            isActive={isEditActive}
+            pathname={pathname}
+          />
+          <DropdownNav
+            title={t("nav.generate", "Generate")}
+            items={generateItems}
+            isActive={isGenerateActive}
+            pathname={pathname}
+          />
         </nav>
 
-        <details className="relative sm:hidden">
-          <summary className="list-none rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-900 shadow-sm transition-colors duration-fast ease-out hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 dark:border-tbo-border dark:bg-tbo-panelSoft dark:text-tbo-text dark:hover:bg-tbo-panel">
+        <details
+          ref={mobileMenuRef}
+          className="relative sm:hidden"
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && mobileMenuRef.current?.open) {
+              event.preventDefault();
+              closeMobileMenu();
+              mobileMenuSummaryRef.current?.focus();
+            }
+          }}
+        >
+          <summary
+            ref={mobileMenuSummaryRef}
+            className="list-none rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-900 shadow-sm transition-colors duration-fast ease-out hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 dark:border-tbo-border dark:bg-tbo-panelSoft dark:text-tbo-text dark:hover:bg-tbo-panel"
+          >
             {t("nav.menu", "Menu")}
           </summary>
           <div className="absolute right-0 top-full z-50 mt-2 w-72 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg dark:border-tbo-border dark:bg-tbo-surface">
@@ -184,6 +299,7 @@ export default function AppHeader() {
                   <Link
                     key={item.href}
                     href={item.href}
+                    onClick={closeMobileMenu}
                     className="block rounded-lg px-3 py-2 text-sm text-slate-900 hover:bg-slate-100 dark:text-tbo-text dark:hover:bg-tbo-panel"
                   >
                     {item.label}
@@ -201,6 +317,7 @@ export default function AppHeader() {
                   <Link
                     key={item.href}
                     href={item.href}
+                    onClick={closeMobileMenu}
                     className="block rounded-lg px-3 py-2 text-sm text-slate-900 hover:bg-slate-100 dark:text-tbo-text dark:hover:bg-tbo-panel"
                   >
                     {item.label}
@@ -218,6 +335,7 @@ export default function AppHeader() {
                   <Link
                     key={item.href}
                     href={item.href}
+                    onClick={closeMobileMenu}
                     className="block rounded-lg px-3 py-2 text-sm text-slate-900 hover:bg-slate-100 dark:text-tbo-text dark:hover:bg-tbo-panel"
                   >
                     {item.label}
